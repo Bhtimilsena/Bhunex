@@ -1,0 +1,157 @@
+(function () {
+  'use strict';
+
+  // WhatsApp number in international format (no +, spaces or dashes)
+  const WHATSAPP_NUMBER = '61420717327';
+
+  const header = document.querySelector('.site-header');
+  const navToggle = document.querySelector('.nav-toggle');
+  const navLinks = document.getElementById('nav-links');
+  const form = document.getElementById('contact-form');
+  const yearEl = document.getElementById('year');
+
+  // Footer year
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // Header background on scroll
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile menu
+  if (navToggle && navLinks) {
+    const setMenu = (open) => {
+      navToggle.setAttribute('aria-expanded', String(open));
+      navLinks.classList.toggle('open', open);
+    };
+    navToggle.addEventListener('click', () => {
+      setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    navLinks.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', () => setMenu(false))
+    );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMenu(false);
+    });
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  }
+
+  // Contact form -> WhatsApp
+  if (form) {
+    const fields = {
+      name: form.elements['name'],
+      email: form.elements['email'],
+      service: form.elements['service'],
+      message: form.elements['message'],
+    };
+
+    const setError = (key, text) => {
+      const input = fields[key];
+      const wrapper = input.closest('.field');
+      const errEl = form.querySelector(`[data-error-for="${key}"]`);
+      if (wrapper) wrapper.classList.toggle('invalid', Boolean(text));
+      if (errEl) errEl.textContent = text || '';
+    };
+
+    const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+    const validate = () => {
+      const name = fields.name.value.trim();
+      const email = fields.email.value.trim();
+      const message = fields.message.value.trim();
+      let valid = true;
+
+      setError('name', '');
+      setError('email', '');
+      setError('message', '');
+
+      if (!name) { setError('name', 'Please enter your name.'); valid = false; }
+      if (email && !isValidEmail(email)) { setError('email', 'Please enter a valid email address.'); valid = false; }
+      if (!message) { setError('message', 'Please write a short message.'); valid = false; }
+      return valid;
+    };
+
+    // Clear errors as the user types
+    form.addEventListener('input', (e) => {
+      if (e.target.name) setError(e.target.name, '');
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      const name = fields.name.value.trim();
+      const email = fields.email.value.trim();
+      const service = fields.service.value;
+      const message = fields.message.value.trim();
+
+      const lines = [
+        'Hello Bhunex, I visited your website.',
+        '',
+        `*Name:* ${name}`,
+        email ? `*Email:* ${email}` : null,
+        `*Interested in:* ${service}`,
+        '',
+        '*Message:*',
+        message,
+      ].filter((line) => line !== null);
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+      // Open WhatsApp (app on mobile, WhatsApp Web on desktop) with the message pre-filled
+      const win = window.open(url, '_blank', 'noopener');
+      if (!win) window.location.href = url;
+
+      form.reset();
+    });
+  }
+
+  // ---- Google reviews ----
+  // Paste your Google Business review link below (leave '' to hide the button).
+  const GOOGLE_REVIEW_URL = '';
+  // Add reviews here as { name, rating, text }. Use only real reviews.
+  const REVIEWS = [];
+
+  const grid = document.getElementById('reviews-grid');
+  const reviewLink = document.getElementById('review-link');
+  if (grid && REVIEWS.length) {
+    grid.innerHTML = '';
+    REVIEWS.forEach((r) => {
+      const card = document.createElement('article');
+      card.className = 'review-card';
+      const stars = document.createElement('div');
+      stars.className = 'stars';
+      stars.setAttribute('aria-label', `${r.rating} out of 5 stars`);
+      stars.textContent = '\u2605'.repeat(Math.round(r.rating)) + '\u2606'.repeat(5 - Math.round(r.rating));
+      const text = document.createElement('p');
+      text.textContent = r.text;
+      const name = document.createElement('strong');
+      name.textContent = r.name;
+      card.append(stars, text, name);
+      grid.appendChild(card);
+    });
+  }
+  if (reviewLink && GOOGLE_REVIEW_URL) {
+    reviewLink.href = GOOGLE_REVIEW_URL;
+    reviewLink.hidden = false;
+  }
+
+})();
