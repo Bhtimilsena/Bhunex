@@ -180,18 +180,38 @@
     if (requested && [...select.options].some((o) => o.value === requested)) select.value = requested;
   }
 
-  // ---- Careers: "Register your interest" form opens the visitor's email app, pre-filled ----
+  // ---- Careers: application form with resume / cover letter, sent to /api/careers (Cloudflare Pages Function) ----
   const careersForm = document.getElementById('careers-form');
   if (careersForm) {
     const CAREERS_EMAIL = 'Bhupeen123@gmail.com';
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_EXT = /\.(pdf|docx?)$/i;
     const cf = careersForm.elements;
+    const submitBtn = careersForm.querySelector('button[type="submit"]');
+    const statusEl = careersForm.querySelector('.form-status');
     const showError = (key, text) => {
       const errEl = careersForm.querySelector(`[data-error-for="${key}"]`);
       const wrapper = cf[key] && cf[key].closest('.field');
       if (wrapper) wrapper.classList.toggle('invalid', Boolean(text));
       if (errEl) errEl.textContent = text || '';
     };
+    const setStatus = (type, html) => {
+      if (!statusEl) return;
+      statusEl.hidden = !html;
+      statusEl.className = `form-status${type ? ` is-${type}` : ''}`;
+      statusEl.innerHTML = html || '';
+    };
+    const checkFile = (key, required) => {
+      const file = cf[key].files && cf[key].files[0];
+      if (!file) return required ? 'Please attach your resume.' : '';
+      if (!ALLOWED_EXT.test(file.name)) return 'Please upload a PDF or Word document.';
+      if (file.size > MAX_FILE_BYTES) return 'This file is larger than 5 MB.';
+      return '';
+    };
     careersForm.addEventListener('input', (e) => { if (e.target.name) showError(e.target.name, ''); });
+    careersForm.addEventListener('change', (e) => {
+      if (e.target.type === 'file') showError(e.target.name, checkFile(e.target.name, false));
+    });
 
     // Area / level shortcuts elsewhere on the page pre-select the form
     document.querySelectorAll('[data-career-area], [data-career-level]').forEach((link) => {
@@ -201,40 +221,45 @@
       });
     });
 
-    careersForm.addEventListener('submit', (e) => {
+    careersForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = cf['name'].value.trim();
       const email = cf['email'].value.trim();
       const linkedin = cf['linkedin'].value.trim();
       const message = cf['message'].value.trim();
       let ok = true;
-      ['name', 'email', 'linkedin', 'message'].forEach((k) => showError(k, ''));
+      ['name', 'email', 'linkedin', 'message', 'resume', 'coverLetter'].forEach((k) => showError(k, ''));
+      setStatus('', '');
       if (!name) { showError('name', 'Please enter your name.'); ok = false; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email', 'Please enter a valid email address.'); ok = false; }
       if (linkedin && !/^https?:\/\/\S+$/i.test(linkedin)) { showError('linkedin', 'Please enter a full link starting with https://'); ok = false; }
       if (!message) { showError('message', 'Please tell us a little about yourself.'); ok = false; }
-      if (!ok) return;
+      const resumeErr = checkFile('resume', true);
+      const coverErr = checkFile('coverLetter', false);
+      if (resumeErr) { showError('resume', resumeErr); ok = false; }
+      if (coverErr) { showError('coverLetter', coverErr); ok = false; }
+      if (!ok) {
+        const firstInvalid = careersForm.querySelector('.field.invalid input, .field.invalid textarea');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
 
-      const area = cf['area'].value;
-      const level = cf['level'].value;
-      const subject = `Careers enquiry – ${area} (${level})`;
-      const body = [
-        'Hello Bhunex,',
-        '',
-        "I'd like to register my interest in career opportunities.",
-        '',
-        `Name: ${name}`,
-        `Email: ${email}`,
-        `Area of interest: ${area}`,
-        `Experience level: ${level}`,
-        linkedin ? `LinkedIn: ${linkedin}` : null,
-        '',
-        'About me:',
-        message,
-        '',
-        '(CV attached)',
-      ].filter((line) => line !== null).join('\n');
-      window.location.href = `mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const label = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      try {
+        const res = await fetch(careersForm.action, { method: 'POST', body: new FormData(careersForm), headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'send-failed');
+        careersForm.reset();
+        setStatus('success', `<strong>Thank you, ${name.replace(/[<>&"]/g, '')}!</strong> Your application has been sent. We&rsquo;ll be in touch when a suitable opportunity comes up.`);
+      } catch (err) {
+        const msg = err && err.message && err.message !== 'send-failed' && !/fetch|network|json/i.test(err.message) ? err.message : 'Sorry, your application could not be sent right now.';
+        setStatus('error', `${msg.replace(/[<>&"]/g, '')} Please try again, or email your resume to <a href="mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent('Careers enquiry')}">${CAREERS_EMAIL}</a>.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = label;
+      }
     });
   }
 

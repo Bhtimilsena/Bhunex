@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Careers at Bhunex: build your career in AI, business automation, cybersecurity, managed IT, web and mobile development with a Canberra-based technology company. Register your interest today.">
   <title>Careers | Join Bhunex in Canberra</title>
-  <link rel="canonical" href="https://bhunex.com/careers.html">
+  <link rel="canonical" href="https://bhunex.com/careers">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Careers at Bhunex">
   <meta property="og:description" content="Build the future of business technology with Bhunex. Register your interest in AI, automation, cybersecurity and managed IT roles.">
-  <meta property="og:url" content="https://bhunex.com/careers.html">
+  <meta property="og:url" content="https://bhunex.com/careers">
   <meta property="og:image" content="https://bhunex.com/hero-banner.webp">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Cpath d=%27M24 2 L43 13 L43 35 L24 46 L5 35 L5 13 Z%27 fill=%27%231e56a0%27/%3E%3Cpath d=%27M14 33 V15 H24 M24 15 V25 H34 M24 25 V33 H34%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-6">
+  <link rel="stylesheet" href="style.css?v=20261204-7">
 </head>
 <body class="page-careers">
 
@@ -176,13 +176,13 @@
           </div>
           <ol class="apply-steps">
             <li><span aria-hidden="true">1</span>Complete the form with your details and area of interest.</li>
-            <li><span aria-hidden="true">2</span>Your email app opens with everything filled in. Attach your CV and send.</li>
-            <li><span aria-hidden="true">3</span>We&rsquo;ll be in touch when a suitable opportunity comes up.</li>
+            <li><span aria-hidden="true">2</span>Attach your resume and, if you like, a cover letter.</li>
+            <li><span aria-hidden="true">3</span>Submit your application. We&rsquo;ll be in touch when a suitable opportunity comes up.</li>
           </ol>
           <p class="apply-alt">Prefer to chat first? <a href="https://wa.me/61420717327?text=Hello%20Bhunex%2C%20I%27m%20interested%20in%20career%20opportunities." target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
         </div>
 
-        <form class="contact-form reveal" id="careers-form" novalidate>
+        <form class="contact-form reveal" id="careers-form" action="/api/careers" method="post" enctype="multipart/form-data" novalidate>
           <div class="field">
             <label for="c-name">Full name</label>
             <input type="text" id="c-name" name="name" autocomplete="name" placeholder="Your name" required>
@@ -224,8 +224,24 @@
             <textarea id="c-message" name="message" rows="4" placeholder="Tell us about your skills, experience and what you're looking for" required></textarea>
             <small class="error" data-error-for="message"></small>
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Continue in Email</button>
-          <p class="form-note">Opens your email app with your details filled in. Remember to attach your CV.</p>
+          <div class="field">
+            <label for="c-resume">Resume / CV</label>
+            <input type="file" id="c-resume" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-describedby="c-file-hint">
+            <small class="error" data-error-for="resume"></small>
+          </div>
+          <div class="field">
+            <label for="c-cover">Cover letter <span class="optional">(optional)</span></label>
+            <input type="file" id="c-cover" name="coverLetter" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="c-file-hint">
+            <small class="error" data-error-for="coverLetter"></small>
+          </div>
+          <p class="file-hint" id="c-file-hint">PDF or Word documents, up to 5 MB each.</p>
+          <div class="hp-field" aria-hidden="true">
+            <label for="c-website">Leave this field empty</label>
+            <input type="text" id="c-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Application</button>
+          <p class="form-status" role="status" aria-live="polite" hidden></p>
+          <p class="form-note">Your application is sent securely to the Bhunex team.</p>
         </form>
       </div>
     </section>
@@ -263,8 +279,8 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261204-6" defer></script>
-  <script src="chatbot.js?v=20261204-6" defer></script>
+  <script src="script.js?v=20261204-7" defer></script>
+  <script src="chatbot.js?v=20261204-7" defer></script>
   <a class="wa-float" href="https://wa.me/61420717327?text=Hello%20Bhunex%20AI%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" aria-label="Chat with Bhunex AI on WhatsApp">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.4 3.9c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
   </a>

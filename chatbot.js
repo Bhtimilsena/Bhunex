@@ -51,7 +51,7 @@
       keywords: ['careers', 'career at', 'job', 'jobs', 'vacanc*', 'are you hiring', 'work for', 'work at', 'join your', 'join bhunex', 'job opening*', 'openings', 'position*', 'employment', 'internship*', 'cv', 'resume', 'apply for'],
       answer: {
         text: ['Thanks for your interest in working with Bhunex!',
-          'Open roles will be listed on our Careers page as they become available. You can register your interest there in areas such as AI, automation, cybersecurity, managed IT, web and mobile development.'],
+          'Open roles will be listed on our Careers page as they become available. You can apply there with your resume and cover letter, in areas such as AI, automation, cybersecurity, managed IT, web and mobile development.'],
         links: [LINK.careers, LINK.linkedin],
       },
     },
