@@ -154,4 +154,55 @@
     reviewLink.hidden = false;
   }
 
+  // ---- Services: expandable cards ----
+  document.querySelectorAll('[data-service-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      const icon = btn.querySelector('.toggle-icon');
+      if (icon) icon.textContent = open ? '−' : '+';
+      if (panel) panel.hidden = !open;
+    });
+  });
+
+  // ---- Services CTAs: pre-select the enquiry form's "I am interested in" field ----
+  document.querySelectorAll('a[data-service]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (form && form.elements['service']) form.elements['service'].value = link.dataset.service;
+    });
+  });
+
+  // ---- Bhunex AI greeting: shown shortly after the page loads, hidden as soon as the visitor scrolls ----
+  const greet = document.getElementById('ai-greet');
+  const greetClose = document.getElementById('ai-greet-close');
+  if (greet) {
+    const remember = () => {
+      try { sessionStorage.setItem('bhunexGreetDismissed', '1'); } catch (e) { /* storage unavailable */ }
+    };
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('bhunexGreetDismissed') === '1'; } catch (e) { /* storage unavailable */ }
+
+    if (!dismissed) {
+      const showTimer = setTimeout(() => { greet.hidden = false; }, 1500);
+      // Scrolling down hides the greeting straight away (the WhatsApp button stays)
+      const hideOnScroll = () => {
+        if (window.scrollY > 0) {
+          clearTimeout(showTimer);
+          greet.hidden = true;
+          remember();
+          window.removeEventListener('scroll', hideOnScroll);
+        }
+      };
+      window.addEventListener('scroll', hideOnScroll, { passive: true });
+    }
+
+    if (greetClose) {
+      greetClose.addEventListener('click', () => {
+        greet.hidden = true;
+        remember();
+      });
+    }
+  }
+
 })();

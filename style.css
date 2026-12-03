@@ -493,3 +493,152 @@ body::before {
 main, .site-footer { position: relative; z-index: 1; }
 .section-alt { background: rgba(242, 246, 252, 0.86); }
 .hire-section { background: rgba(242, 246, 252, 0.86); }
+
+/* ===== Services overview (AI, Automation, Cybersecurity, Managed IT) ===== */
+:root {
+  --purple: #6d4bd8;
+  --grad: linear-gradient(120deg, #1e56a0 0%, #6d4bd8 100%);
+}
+.gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.services-intro { max-width: 46rem; margin: 0 auto 0.9rem; font-size: 1.05rem; }
+.services-tagline { max-width: 46rem; margin: 0 auto; color: var(--blue); font-weight: 700; font-size: 0.98rem; }
+.service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+.service-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2rem 2rem 1.8rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(30, 86, 160, 0.06);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s, border-color 0.35s;
+}
+.service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--grad); }
+.service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #cfd9f0; }
+.service-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.service-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e6efff 0%, #efe9ff 100%);
+  color: var(--blue);
+  transition: transform 0.35s var(--ease);
+}
+.service-card:hover .service-icon { transform: scale(1.06); }
+.service-icon svg { width: 30px; height: 30px; }
+.service-num { font-family: var(--font-head); font-weight: 800; font-size: 0.9rem; letter-spacing: 0.08em; color: #9aa8c0; }
+.service-card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+.service-card > p { font-size: 0.97rem; }
+.service-chips { list-style: none; margin: 0.4rem 0 1.3rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.service-chips li { padding: 0.35rem 0.8rem; font-size: 0.82rem; font-weight: 600; color: var(--blue); background: #e6efff; border-radius: 999px; }
+.service-toggle {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: #fff;
+  background: var(--grad);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(109, 75, 216, 0.25);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+.service-toggle:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(109, 75, 216, 0.35); }
+.toggle-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1rem;
+  line-height: 1;
+}
+.service-panel { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--border); animation: panelIn 0.35s var(--ease); }
+.service-panel[hidden] { display: none; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.service-panel h4 { font-family: var(--font-head); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); margin: 0 0 0.9rem; }
+.service-sub { list-style: none; margin: 0 0 1.4rem; padding: 0; display: grid; gap: 0.55rem; }
+.service-sub li { position: relative; padding-left: 1.3rem; color: var(--text); font-weight: 600; font-size: 0.94rem; }
+.service-sub li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 9px; height: 2px; background: var(--grad); }
+.btn-sm { padding: 0.65rem 1.2rem; font-size: 0.9rem; }
+.btn-outline { background: transparent; color: var(--blue); border-color: var(--blue); }
+.btn-outline:hover { background: var(--blue); color: #fff; }
+.services-cta { margin-top: 2.8rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.services-cta .btn-primary { background: var(--grad); box-shadow: 0 8px 22px rgba(109, 75, 216, 0.28); }
+.services-cta .btn-primary:hover { background: var(--grad); color: #fff; filter: brightness(1.05); }
+@media (max-width: 480px) { .services-cta .btn { width: 100%; max-width: 360px; } }
+@media (prefers-reduced-motion: reduce) { .service-panel { animation: none; } }
+
+/* Bhunex AI greeting bubble (appears on page load) */
+.ai-greet {
+  position: fixed;
+  right: 22px;
+  bottom: 96px;
+  z-index: 199;
+  width: 300px;
+  max-width: calc(100% - 32px);
+  padding: 1.1rem 1.1rem 1.2rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(10, 30, 70, 0.22);
+  animation: greetIn 0.45s var(--ease);
+}
+.ai-greet[hidden] { display: none; }
+@keyframes greetIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ai-greet-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 50%;
+}
+.ai-greet-close:hover { background: var(--bg-alt); color: var(--text); }
+.ai-greet-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.8rem; }
+.ai-greet-head strong { display: block; color: var(--text); font-size: 0.98rem; line-height: 1.2; }
+.ai-greet-head span { display: block; color: var(--muted); font-size: 0.8rem; }
+.ai-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--grad);
+  color: #fff;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.ai-greet-msg { margin: 0 0 1rem; padding: 0.8rem 0.95rem; background: var(--bg-alt); border-radius: 12px; color: var(--text); font-size: 0.93rem; }
+.ai-greet-btn {
+  display: block;
+  text-align: center;
+  padding: 0.7rem 1rem;
+  background: var(--wa);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.93rem;
+  border-radius: 8px;
+}
+.ai-greet-btn:hover { color: #fff; filter: brightness(0.95); }
+@media (max-width: 720px) { .ai-greet { right: 16px; bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .ai-greet { animation: none; } }
