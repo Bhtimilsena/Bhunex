@@ -642,3 +642,59 @@ main, .site-footer { position: relative; z-index: 1; }
 .ai-greet-btn:hover { color: #fff; filter: brightness(0.95); }
 @media (max-width: 720px) { .ai-greet { right: 16px; bottom: 84px; } }
 @media (prefers-reduced-motion: reduce) { .ai-greet { animation: none; } }
+
+/* ===== Hero background image (top section layout unchanged) ===== */
+.hero {
+  background:
+    linear-gradient(100deg, rgba(10, 32, 78, 0.86) 0%, rgba(14, 45, 105, 0.78) 40%, rgba(10, 32, 78, 0.9) 62%, rgba(8, 26, 66, 0.95) 100%),
+    url("hero-banner.webp") center / cover no-repeat;
+  background-color: #0a204e;
+}
+/* the image replaces the old grid and circuit patterns */
+.hero::before, .hero::after { display: none; }
+/* stacked layout (tablet and phone): even, stronger overlay so the image's own text stays in the background */
+@media (max-width: 920px) {
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(10, 32, 78, 0.9) 0%, rgba(10, 32, 78, 0.92) 100%),
+      url("hero-banner.webp") center / cover no-repeat;
+    background-color: #0a204e;
+  }
+}
+@media (max-width: 767px) {
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(10, 32, 78, 0.9) 0%, rgba(10, 32, 78, 0.92) 100%),
+      url("hero-banner-900.webp") center / cover no-repeat;
+    background-color: #0a204e;
+  }
+}
+
+/* ===== Header: logo sits directly on the background (no white box) ===== */
+.site-header {
+  background: transparent;
+  transition: background 0.3s var(--ease), box-shadow 0.3s, backdrop-filter 0.3s;
+}
+/* at the top the header blends into the hero image; once scrolled it becomes solid navy */
+.site-header.scrolled {
+  background: rgba(10, 32, 78, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(5, 15, 40, 0.3);
+}
+.brand-logo,
+.site-footer .brand-logo {
+  height: 38px;
+  width: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.site-footer .brand-logo { height: 40px; }
+@media (max-width: 480px) {
+  .brand-logo { height: 32px; }
+  .site-footer .brand-logo { height: 34px; }
+}
+/* new colour portrait: keep the face in frame */
+.photo-frame img { object-position: center 18%; }
