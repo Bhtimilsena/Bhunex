@@ -26,8 +26,10 @@
     book: { label: 'Book a consultation', href: '#contact', service: 'Book a Consultation' },
     whatsapp: { label: 'Chat on WhatsApp', href: waLink('Hello Bhunex AI, I have a question.'), external: true },
     email: { label: 'Email us', href: 'mailto:' + EMAIL },
+    linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/company/95758660/', external: true },
     programs: { label: 'View programs', href: '#programs' },
-    about: { label: 'Meet the founder', href: '#about' },
+    team: { label: 'Meet Our Team', href: 'team.html' },
+    careers: { label: 'View careers', href: 'careers.html' },
   };
   const serviceLink = (label, service) => ({ label, href: '#contact', service });
 
@@ -41,6 +43,16 @@
         text: ['Pricing depends on what you need, so we prepare a quote for each project rather than using fixed prices.',
           'Send us a short description of what you’re looking for and we’ll get back to you with a quote.'],
         links: [LINK.book, LINK.whatsapp],
+      },
+    },
+    {
+      id: 'careers',
+      weight: 3,
+      keywords: ['careers', 'career at', 'job', 'jobs', 'vacanc*', 'are you hiring', 'work for', 'work at', 'join your', 'join bhunex', 'job opening*', 'openings', 'position*', 'employment', 'internship*', 'cv', 'resume', 'apply for'],
+      answer: {
+        text: ['Thanks for your interest in working with Bhunex!',
+          'Open roles will be listed on our Careers page as they become available. You can register your interest there in areas such as AI, automation, cybersecurity, managed IT, web and mobile development.'],
+        links: [LINK.careers, LINK.linkedin],
       },
     },
     {
@@ -139,12 +151,12 @@
     {
       id: 'contact',
       weight: 2,
-      keywords: ['contact*', 'email', 'phone', 'number', 'whatsapp', 'reach', 'message', 'talk to', 'speak', 'human', 'person', 'someone', 'call', 'ring'],
+      keywords: ['contact*', 'linkedin', 'social*', 'email', 'phone', 'number', 'whatsapp', 'reach', 'message', 'talk to', 'speak', 'human', 'person', 'someone', 'call', 'ring'],
       answer: {
         text: ['You can reach Bhunex by:'],
-        list: ['WhatsApp: +61 420 717 327', 'Email: ' + EMAIL, 'The contact form on this page'],
+        list: ['WhatsApp: +61 420 717 327', 'Email: ' + EMAIL, 'LinkedIn: Bhunex company page', 'The contact form on this page'],
         after: 'We usually reply quickly.',
-        links: [LINK.whatsapp, LINK.email, LINK.contactForm],
+        links: [LINK.whatsapp, LINK.email, LINK.linkedin, LINK.contactForm],
       },
     },
     {
@@ -173,9 +185,9 @@
       weight: 1.5,
       keywords: ['founder', 'who are you', 'who is', 'who runs', 'about', 'bhupendra', 'timilsena', 'owner', 'experience', 'background', 'qualif*', 'team', 'company', 'bhunex'],
       answer: {
-        text: ['Bhunex was founded by Bhupendra Timilsena, a technology consultant with several years of hands-on experience in enterprise IT, technology operations and managed IT services.',
-          'His experience includes working as a Senior Technology Support Officer at Australian Catholic University (ACU) and as an MSP Engineer at OPC.'],
-        links: [LINK.about],
+        text: ['Bhunex was founded by Bhupendra Timilsena, Founder & Technology Consultant, who brings several years of hands-on experience in enterprise IT, technology operations and managed IT services.',
+          'His background spans senior technology support in higher education and engineering managed IT for businesses across many industries, and he brings that enterprise discipline to every Bhunex client.'],
+        links: [LINK.team, LINK.book],
       },
     },
     {
@@ -311,7 +323,12 @@
 
   const buildLink = (link) => {
     const a = document.createElement('a');
-    a.href = link.href;
+    let href = link.href;
+    // On pages without the target section (e.g. the team page), send the visitor to the homepage section instead
+    if (href.startsWith('#') && !document.getElementById(href.slice(1))) {
+      href = './' + (link.service ? '?service=' + encodeURIComponent(link.service) : '') + href;
+    }
+    a.href = href;
     a.textContent = link.label;
     if (link.external) { a.target = '_blank'; a.rel = 'noopener'; }
     if (link.service) a.dataset.service = link.service;

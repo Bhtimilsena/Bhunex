@@ -173,6 +173,71 @@
     });
   });
 
+  // Links from other pages (e.g. "./?service=Book%20a%20Consultation#contact") pre-select the same field
+  if (form && form.elements['service']) {
+    const requested = new URLSearchParams(window.location.search).get('service');
+    const select = form.elements['service'];
+    if (requested && [...select.options].some((o) => o.value === requested)) select.value = requested;
+  }
+
+  // ---- Careers: "Register your interest" form opens the visitor's email app, pre-filled ----
+  const careersForm = document.getElementById('careers-form');
+  if (careersForm) {
+    const CAREERS_EMAIL = 'Bhupeen123@gmail.com';
+    const cf = careersForm.elements;
+    const showError = (key, text) => {
+      const errEl = careersForm.querySelector(`[data-error-for="${key}"]`);
+      const wrapper = cf[key] && cf[key].closest('.field');
+      if (wrapper) wrapper.classList.toggle('invalid', Boolean(text));
+      if (errEl) errEl.textContent = text || '';
+    };
+    careersForm.addEventListener('input', (e) => { if (e.target.name) showError(e.target.name, ''); });
+
+    // Area / level shortcuts elsewhere on the page pre-select the form
+    document.querySelectorAll('[data-career-area], [data-career-level]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (link.dataset.careerArea) cf['area'].value = link.dataset.careerArea;
+        if (link.dataset.careerLevel) cf['level'].value = link.dataset.careerLevel;
+      });
+    });
+
+    careersForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = cf['name'].value.trim();
+      const email = cf['email'].value.trim();
+      const linkedin = cf['linkedin'].value.trim();
+      const message = cf['message'].value.trim();
+      let ok = true;
+      ['name', 'email', 'linkedin', 'message'].forEach((k) => showError(k, ''));
+      if (!name) { showError('name', 'Please enter your name.'); ok = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email', 'Please enter a valid email address.'); ok = false; }
+      if (linkedin && !/^https?:\/\/\S+$/i.test(linkedin)) { showError('linkedin', 'Please enter a full link starting with https://'); ok = false; }
+      if (!message) { showError('message', 'Please tell us a little about yourself.'); ok = false; }
+      if (!ok) return;
+
+      const area = cf['area'].value;
+      const level = cf['level'].value;
+      const subject = `Careers enquiry – ${area} (${level})`;
+      const body = [
+        'Hello Bhunex,',
+        '',
+        "I'd like to register my interest in career opportunities.",
+        '',
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Area of interest: ${area}`,
+        `Experience level: ${level}`,
+        linkedin ? `LinkedIn: ${linkedin}` : null,
+        '',
+        'About me:',
+        message,
+        '',
+        '(CV attached)',
+      ].filter((line) => line !== null).join('\n');
+      window.location.href = `mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
   // ---- Bhunex AI greeting: pops up 1 second after every visit, hidden as soon as the visitor scrolls ----
   const greet = document.getElementById('ai-greet');
   const greetClose = document.getElementById('ai-greet-close');
