@@ -173,36 +173,37 @@
     });
   });
 
-  // ---- Bhunex AI greeting: shown shortly after the page loads, hidden as soon as the visitor scrolls ----
+  // ---- Bhunex AI greeting: pops up 1 second after every visit, hidden as soon as the visitor scrolls ----
   const greet = document.getElementById('ai-greet');
   const greetClose = document.getElementById('ai-greet-close');
   if (greet) {
-    const remember = () => {
-      try { sessionStorage.setItem('bhunexGreetDismissed', '1'); } catch (e) { /* storage unavailable */ }
+    const showTimer = setTimeout(() => { greet.hidden = false; }, 1000);
+    // Scrolling down hides the greeting straight away (the WhatsApp button stays)
+    const hideOnScroll = () => {
+      if (window.scrollY > 20) {
+        clearTimeout(showTimer);
+        greet.hidden = true;
+        window.removeEventListener('scroll', hideOnScroll);
+      }
     };
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem('bhunexGreetDismissed') === '1'; } catch (e) { /* storage unavailable */ }
-
-    if (!dismissed) {
-      const showTimer = setTimeout(() => { greet.hidden = false; }, 1500);
-      // Scrolling down hides the greeting straight away (the WhatsApp button stays)
-      const hideOnScroll = () => {
-        if (window.scrollY > 20) {
-          clearTimeout(showTimer);
-          greet.hidden = true;
-          remember();
-          window.removeEventListener('scroll', hideOnScroll);
-        }
-      };
-      window.addEventListener('scroll', hideOnScroll, { passive: true });
-    }
+    window.addEventListener('scroll', hideOnScroll, { passive: true });
 
     if (greetClose) {
       greetClose.addEventListener('click', () => {
+        clearTimeout(showTimer);
         greet.hidden = true;
-        remember();
       });
     }
   }
+
+  // ---- Logo: clicking "Bhunex" (header or footer) scrolls back to the top of the page ----
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('a[href="#top"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    });
+  });
 
 })();
